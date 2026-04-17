@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Header from "@/components/layout/Header";
+import { NeonAuthUIProvider } from "@neondatabase/auth/react";
+import { authClient } from "@/lib/auth/client";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,8 +29,17 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col bg-background text-foreground">
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        <NeonAuthUIProvider authClient={authClient as any}>
+          <Header />
+          <main className="flex-1 mx-auto flex w-full max-w-6xl flex-col px-4 py-8">
+            {children}
+          </main>
+        </NeonAuthUIProvider>
+      </body>
     </html>
   );
 }
