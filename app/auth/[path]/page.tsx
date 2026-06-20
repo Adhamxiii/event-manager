@@ -1,6 +1,6 @@
 import { AuthView } from "@neondatabase/auth/react";
 
-export const dynamicParams = false;
+export const dynamicParam = false;
 
 export default async function AuthPage({
   params,
