@@ -25,14 +25,14 @@ A full-stack event management app built with Next.js. Create events, share invit
 
 ### Tech Stack
 
-| Layer        | Technology                          |
-| ------------ | ----------------------------------- |
-| Framework    | [Next.js 16](https://nextjs.org)    |
-| Language     | TypeScript                          |
-| Database     | PostgreSQL via [Prisma 7](https://www.prisma.io) |
-| Auth         | [@neondatabase/auth](https://neon.tech/docs/auth) |
-| UI           | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) |
-| Runtime      | React 19                            |
+| Layer     | Technology                                                                    |
+| --------- | ----------------------------------------------------------------------------- |
+| Framework | [Next.js 16](https://nextjs.org)                                              |
+| Language  | TypeScript                                                                    |
+| Database  | PostgreSQL via [Prisma 7](https://www.prisma.io)                              |
+| Auth      | [@neondatabase/auth](https://neon.tech/docs/auth)                             |
+| UI        | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) |
+| Runtime   | React 19                                                                      |
 
 ## Installation
 
@@ -130,11 +130,7 @@ On the event details page, organizers see:
 
 ## Live Demo
 
-> **Coming soon** — a hosted demo will be linked here once deployed.
-
-<!-- Replace the line above with your live URL when available, e.g.:
-**[View Live Demo](https://your-app.vercel.app)**
--->
+**[View Live Demo](event-manager-nine-rosy.vercel.app)**
 
 ## Contributing
 
