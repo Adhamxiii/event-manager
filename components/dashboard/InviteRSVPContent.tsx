@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
@@ -16,6 +17,8 @@ const InviteRSVPContent = async ({
   token: string;
   submitted: boolean;
 }) => {
+  await connection();
+
   const row = await prisma.eventInvite.findUnique({
     where: {
       token,

@@ -1,6 +1,6 @@
 import { UserButton } from "@neondatabase/auth/react";
 import Link from "next/link";
-import React from "react";
+import { Suspense } from "react";
 
 const Header = () => {
   return (
@@ -13,7 +13,9 @@ const Header = () => {
           <Link href="/dashboard" className="text-sm text-foreground">
             Dashboard
           </Link>
-          <UserButton size="icon" />
+          <Suspense fallback={<span className="inline-block h-8 w-8" />}>
+            <UserButton size="icon" />
+          </Suspense>
         </nav>
       </div>
     </header>

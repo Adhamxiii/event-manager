@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import React from "react";
 import { countByStatus } from "./DashboardContent";
@@ -23,6 +24,8 @@ const EventDetailsContent = async ({
   eventId: string;
   userId: string | undefined;
 }) => {
+  await connection();
+
   const row = await prisma.event.findUnique({
     where: {
       id: eventId,

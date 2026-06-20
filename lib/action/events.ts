@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "../auth/server";
 import { prisma } from "../prisma";
@@ -197,30 +198,29 @@ function parseRSVP(formData: FormData) {
   return { name, email, status };
 }
 
-export async function createEventAction(formData: FormData) {
+export async function createEventAction(formData: FormData): Promise<void> {
   const session = await getSession();
   const userId = session?.data?.user?.id;
+  if (!userId) {
+    throw new Error("Not authenticated");
+  }
+
   const input = parseCreateEvent(formData);
 
-  try {
-    const created = await prisma.event.create({
-      data: {
-        ownerUserId: userId!,
-        title: input.title,
-        description: input.description ?? "",
-        date: input.date ? new Date(input.date) : new Date(),
-        location: input.location ?? "",
-      },
-    });
+  const created = await prisma.event.create({
+    data: {
+      ownerUserId: userId,
+      title: input.title,
+      description: input.description ?? "",
+      date: input.date ? new Date(input.date) : new Date(),
+      location: input.location ?? "",
+    },
+  });
 
-    redirect(`/events/${created.id}`);
-  } catch (error) {
-    console.error(error);
-    return { success: false, error: "Failed to create event" };
-  }
+  redirect(`/events/${created.id}`);
 }
 
-export async function createInviteLinkAction(eventId: string) {
+export async function createInviteLinkAction(eventId: string): Promise<void> {
   const session = await getSession();
   const userId = session?.data?.user?.id;
 
@@ -232,7 +232,7 @@ export async function createInviteLinkAction(eventId: string) {
   });
 
   if (!owns) {
-    return { success: false, error: "You are not the owner of this event" };
+    throw new Error("You are not the owner of this event");
   }
 
   const token = crypto.randomUUID().replace(/-/g, "");
@@ -243,59 +243,57 @@ export async function createInviteLinkAction(eventId: string) {
     update: { token },
   });
 
-  return { success: true, token };
+  revalidatePath(`/events/${eventId}`);
 }
 
-export async function rsvpToEventAction(token: string, formData: FormData) {
+export async function rsvpToEventAction(
+  token: string,
+  formData: FormData
+): Promise<void> {
   const input = parseRSVP(formData);
 
-  try {
-    const invite = await prisma.eventInvite.findUnique({
-      where: {
-        token,
-      },
-      select: {
-        id: true,
-        event: {
-          select: {
-            id: true,
-          },
+  const invite = await prisma.eventInvite.findUnique({
+    where: {
+      token,
+    },
+    select: {
+      id: true,
+      event: {
+        select: {
+          id: true,
         },
       },
-    });
+    },
+  });
 
-    if (!invite) {
-      return { success: false, error: "Invalid invite token" };
-    }
+  if (!invite) {
+    throw new Error("Invalid invite token");
+  }
 
-    const eventId = invite.event.id;
-    const emailNormalized = input.email.toLowerCase();
+  const eventId = invite.event.id;
+  const emailNormalized = input.email.toLowerCase();
 
-    await prisma.rSVP.upsert({
-      where: {
-        eventId_emailNormalized: {
-          eventId,
-          emailNormalized,
-        },
-      },
-      create: {
+  await prisma.rSVP.upsert({
+    where: {
+      eventId_emailNormalized: {
         eventId,
-        inviteId: invite.id,
-        name: input.name,
-        email: input.email,
-        status: input.status as RSVPStatus,
         emailNormalized,
       },
-      update: {
-        name: input.name,
-        status: input.status,
-        respondedAt: new Date(),
-      },
-    });
+    },
+    create: {
+      eventId,
+      inviteId: invite.id,
+      name: input.name,
+      email: input.email,
+      status: input.status as RSVPStatus,
+      emailNormalized,
+    },
+    update: {
+      name: input.name,
+      status: input.status,
+      respondedAt: new Date(),
+    },
+  });
 
-    redirect(`/events/${eventId}`);
-  } catch (error) {
-    console.error(error);
-    return { success: false, error: "Failed to RSVP" };
-  }
+  redirect(`/events/${eventId}`);
 }

@@ -2,6 +2,7 @@ import React from "react";
 import { Button } from "../ui/button";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { connection } from "next/server";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { RSVPStatus } from "@/lib/models";
@@ -23,6 +24,8 @@ export function countByStatus(rsvps: { status: RSVPStatus }[]) {
 }
 
 const DashboardContent = async ({ userId }: { userId: string | undefined }) => {
+  await connection();
+
   const rows = await prisma.event.findMany({
     where: {
       ownerUserId: userId,
